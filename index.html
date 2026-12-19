@@ -60,7 +60,7 @@ html[data-theme=dark]{color-scheme:dark}
 <div id="root"></div>
 <script>
 const {useState,useEffect,useMemo}=React;const html=htm.bind(React.createElement);
-const SUPABASE_URL="https://bnsqjobxqiqatpxqbwql.supabase.co";
+const SUPABASE_URL="https://bnsqjobxgjqatpxqbwql.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_nuF-FhdnKl7edHyKVBAjQ_1-Y4uRTF";
 const sb=window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
 const fromG=r=>({id:r.id,title:r.title,organizer:r.organizer||'',platform:r.platform||'Web',category:r.category||'Ostalo',link:r.link||'#',image:r.image_url||'',end:r.end_date,rules:r.rules||[],featured:!!r.is_pinned,verified:!!r.is_verified,quick:!!r.quick_entry,clicks:r.clicks||0,created:new Date(r.created_at).getTime()||0});
