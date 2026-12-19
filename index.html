@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+<meta charset="utf-8">
+<title>NagradeBiH 🎁</title>
+<meta name="claude:search" content="NagradeBiH je mobilna web aplikacija na bosanskom jeziku koja sakuplja nagradne igre iz Bosne i Hercegovine i regije. Možete pretraživati, filtrirati, sačuvati i podijeliti nagrade, a admin panel (PIN 1234) služi za dodavanje i uređivanje. Slično aplikacijama za popuste i deal-hunting.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F8FAFC">
+<script>try{var t=JSON.parse(localStorage.getItem('nbh_theme'));if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+body{font-family:'Plus Jakarta Sans',Inter,system-ui,sans-serif;background:#F8FAFC;color:#0F172A;margin:0}
+.noscroll::-webkit-scrollbar{display:none}.noscroll{scrollbar-width:none}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.up{animation:up .3s ease both}
+button{transition:transform .15s}button:active{transform:scale(.96)}
+body,.bg-white,input,select{transition:background-color .25s,color .25s,border-color .25s}
+html[data-theme=dark]{color-scheme:dark}
+@property --a{syntax:'<angle>';initial-value:0deg;inherits:false}
+@keyframes spin{to{--a:360deg}}
+.edge{position:relative;isolation:isolate;border-radius:26px;--g:#10b981,#6366f1,#f59e0b,#10b981}
+.edge.p-Facebook{--g:#1877F2,#4facfe,#0a3d91,#1877F2}
+.edge.p-Instagram{--g:#f09433,#e6683c,#dc2743,#cc2366,#bc1888,#f09433}
+.edge.p-TikTok{--g:#25f4ee,#fe2c55,#7c3aed,#25f4ee}
+.edge::before,.edge::after{content:'';position:absolute;inset:-2px;border-radius:26px;z-index:-1;opacity:0;transform:scale(.96);transition:opacity .7s ease,transform .9s cubic-bezier(.2,.8,.2,1);background:conic-gradient(from var(--a),var(--g));animation:spin 3.5s linear infinite,morph 6s ease-in-out infinite}
+.edge::after{inset:-6px;filter:blur(16px);animation:spin 5.5s linear infinite reverse,hue 6s ease-in-out infinite,morph 7s ease-in-out infinite}
+@keyframes morph{50%{border-radius:34px 22px 36px 24px}}
+@keyframes hue{50%{filter:blur(18px) hue-rotate(40deg) saturate(1.5)}}
+.edge{transition:opacity .7s ease,transform .8s cubic-bezier(.34,1.56,.64,1),filter .7s ease}
+.edge:not(.seen){opacity:0;transform:translateY(32px) scale(.95);filter:blur(10px)}
+.edge.seen:not(.lit){opacity:.9;transform:scale(.985);filter:blur(.5px)}
+.edge.lit{transform:scale(1.012)}
+.edge img{transition:transform 1.6s cubic-bezier(.2,.8,.2,1)}
+.edge.lit img{transform:scale(1.06)}
+.edge.on::before,.edge.lit::before{opacity:1;transform:scale(1)}
+.edge.on::after,.edge.lit::after{opacity:.6;transform:scale(1)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.edge::before,.edge::after{animation:none}.edge,.edge:not(.seen),.edge.seen:not(.lit),.edge.lit{transition:none;opacity:1;transform:none;filter:none}}
+[data-theme=dark] body{background:#0f172a;color:#e2e8f0}
+[data-theme=dark] .bg-white{background:#1e293b!important}
+[data-theme=dark] .bg-white\/95{background:rgba(15,23,42,.95)!important}
+[data-theme=dark] .bg-\[\#F8FAFC\]\/90{background:rgba(15,23,42,.9)!important}
+[data-theme=dark] .border-slate-200{border-color:#334155!important}
+[data-theme=dark] .bg-slate-100,[data-theme=dark] .bg-slate-200{background:#334155!important}
+[data-theme=dark] .text-slate-400,[data-theme=dark] .text-slate-500{color:#94a3b8!important}
+[data-theme=dark] .text-slate-600,[data-theme=dark] .text-slate-700{color:#cbd5e1!important}
+[data-theme=dark] .bg-indigo-50,[data-theme=dark] .bg-orange-50,[data-theme=dark] .bg-emerald-50,[data-theme=dark] .bg-rose-50,[data-theme=dark] .bg-violet-100,[data-theme=dark] .bg-emerald-100,[data-theme=dark] .bg-rose-100,[data-theme=dark] .bg-amber-100{background:rgba(99,102,241,.2)!important}
+[data-theme=dark] input,[data-theme=dark] select{background:#0f172a!important;color:#e2e8f0}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const {useState,useEffect,useMemo}=React;const html=htm.bind(React.createElement);
+const SUPABASE_URL="https://bnsqjobxqiqatpxqbwql.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_nuF-FhdnKl7edHyKVBAjQ_1-Y4uRTF";
+const sb=window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
+const fromG=r=>({id:r.id,title:r.title,organizer:r.organizer||'',platform:r.platform||'Web',category:r.category||'Ostalo',link:r.link||'#',image:r.image_url||'',end:r.end_date,rules:r.rules||[],featured:!!r.is_pinned,verified:!!r.is_verified,quick:!!r.quick_entry,clicks:r.clicks||0,created:new Date(r.created_at).getTime()||0});
+const fromD=r=>({id:r.id,store:r.store||'',title:r.title||'',oldP:+r.old_price||0,newP:+r.new_price||0,pct:Math.abs(parseInt(String(r.discount_badge||'').replace(/[^\d]/g,''))||0),link:r.link||'#',end:r.end_date});
+const CATS=['Tehnika','Novac','Putovanja','Auto','Ljepota & Moda','Ostalo'];
+const CI={'Tehnika':'📱','Novac':'💸','Putovanja':'✈️','Auto':'🚗','Ljepota & Moda':'💄','Ostalo':'🎁'};
+const GR={'Tehnika':'from-indigo-500 to-violet-600','Novac':'from-emerald-400 to-teal-600','Putovanja':'from-sky-400 to-blue-600','Auto':'from-slate-600 to-slate-900','Ljepota & Moda':'from-pink-400 to-rose-600','Ostalo':'from-amber-400 to-orange-500'};
+const PL=['Instagram','TikTok','Facebook','Web'];
+const PI={Instagram:'📸',TikTok:'🎵',Facebook:'👍',Web:'🌐'};
+const H=3600e3;
+const ld=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const left=e=>{const d=new Date(e)-Date.now();if(d<=0)return{t:'Završeno',c:'bg-slate-200 text-slate-500',x:true};
+ if(d<24*H){const hr=Math.ceil(d/H);return{t:new Date(e).toDateString()===new Date().toDateString()?'Ističe danas!':'Ističe za '+hr+' h',c:'bg-rose-100 text-rose-600'}}
+ const dy=Math.ceil(d/(24*H));return{t:'Ističe za '+dy+(dy===1?' dan':' dana'),c:'bg-slate-100 text-slate-700'}};
+const toLocal=iso=>{const d=new Date(iso);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
+const EMPTY=()=>({title:'',organizer:'',platform:'Instagram',category:'Tehnika',link:'',image:'',end:toLocal(new Date(Date.now()+7*24*H).toISOString()),r1:'',r2:'',r3:'',value:'',featured:false,verified:false,quick:false});
+
+const DEMPTY=()=>({store:'',title:'',oldP:'',newP:'',pct:'',link:'',end:toLocal(new Date(Date.now()+7*24*H).toISOString())});
+function Deal({d,onGo}){const l=left(d.end);const p=d.oldP&&d.newP?Math.round((1-d.newP/d.oldP)*100):d.pct;
+ return html`<article class=${'up bg-white border border-slate-200 rounded-3xl p-4 flex gap-3'+(l.x?' opacity-60':'')}><div class="shrink-0 w-16 h-16 rounded-2xl bg-gradient-to-br from-rose-500 to-orange-500 text-white flex flex-col items-center justify-center font-extrabold"><span class="text-lg">-${p}%</span><span class="text-[10px] font-semibold">Popusta</span></div><div class="flex-1 min-w-0"><div class="text-xs font-bold text-indigo-600">${d.store}</div><h3 class="font-extrabold leading-tight">${d.title}</h3>${d.oldP&&d.newP?html`<div class="mt-1"><s class="text-slate-400 text-sm">${d.oldP} KM</s> <b class="text-emerald-600 text-lg">${d.newP} KM</b></div>`:''}<div class="flex items-center justify-between gap-2 mt-2"><span class=${'text-xs font-bold px-2.5 py-1 rounded-full '+l.c}>⏳ ${l.t}</span><button disabled=${l.x} onClick=${()=>onGo(d)} class="bg-indigo-500 disabled:bg-slate-300 text-white text-sm font-bold px-3 py-2 rounded-xl">Pogledaj akciju ↗</button></div></div></article>`}
+function DealForm({init,onSave,onCancel}){const [f,setF]=useState(init);const s=(k,v)=>setF(p=>({...p,[k]:v}));const ok=f.store.trim()&&f.title.trim()&&f.link.trim();
+ return html`<div class="bg-white border border-slate-200 rounded-3xl p-4 space-y-3 up"><h3 class="font-extrabold">${f.id?'Uredi akciju':'Nova akcija'}</h3>${[['store','Trgovina / brend','text'],['title','Naslov akcije','text'],['oldP','Stara cijena (KM)','number'],['newP','Nova cijena (KM)','number'],['pct','% popusta (ako nema cijena)','number'],['link','Link','text'],['end','Ističe','datetime-local']].map(([k,t,ty])=>html`<label key=${k} class="block"><span class="text-xs font-bold text-slate-500">${t}</span><input type=${ty} class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm" value=${f[k]} onInput=${e=>s(k,e.target.value)}/></label>`)}<div class="flex gap-2"><button disabled=${!ok} onClick=${()=>onSave(f)} class="flex-1 bg-indigo-500 disabled:bg-slate-300 text-white font-bold py-3 rounded-2xl">Sačuvaj</button><button onClick=${onCancel} class="px-5 border border-slate-200 rounded-2xl font-semibold">Odustani</button></div></div>`}
+const VIBER='https://invite.viber.com/?g2=AQAN1RrD659Mv1ejtBlCBYXSth8ZzuqKlGN0F6QJBVUTBY3BZcV4uqF%2FcIVdvZsZ';
+// Ugrađene nagradne igre: prikazuju se odmah, a skrivaju se čim admin istu igru (isti link ili naziv) sačuva u bazu.
+const STATIC_G=[{id:'best-madi-2026',title:'10 poklon paketa MADI proizvoda',organizer:'Best moja trgovina & MADI',platform:'Facebook',category:'Ostalo',link:'https://www.facebook.com/bestmojatrgovina/posts/pfbid0jtPMTTPUEhjwzaoh93NeCZC7RQHaFDzu8yf78ScUgvePHwNiNf6Nr2XP8YCumCRfl',image_url:'img/best-madi-giveaway.jpg',end_date:'2026-12-31T22:59:00Z',rules:['Zaprati MADI i @madi.387 na Instagramu','Zaprati Best moja trgovina na Facebooku i @best_moja_trgovina na Instagramu','Označi jednu osobu u komentaru','Neobavezno: podijeli igru na story i lajkaj prethodne objave za veće šanse'],is_pinned:false,is_verified:false,quick_entry:false,clicks:0,created_at:'2026-12-19T14:00:00Z'}].map(r=>({...fromG(r),fixed:true}));
+const withStatic=db=>[...STATIC_G.filter(s=>!db.some(x=>x.link===s.link||x.title.trim().toLowerCase()===s.title.toLowerCase())),...db];
+const WINNERS=()=>{const n=Date.now(),d=k=>new Date(n-k*24*H).toISOString().slice(0,10);return[{id:1,winner:'Amina H.',city:'Sarajevo',prize:'iPhone 15 + AirPods',organizer:'@techshop_sarajevo',date:d(5),link:''},{id:2,winner:'Emir K.',city:'Zenica',prize:'300 KM gotovine',organizer:'@cash_giveaway_ba',date:d(12),link:''},{id:3,winner:'Lejla M.',city:'Mostar',prize:'Set parfema',organizer:'@parfimerija_mostar',date:d(20),link:''}]};
+const WEMPTY=()=>({winner:'',city:'',prize:'',organizer:'',date:new Date().toISOString().slice(0,10),link:''});
+function WinnerForm({init,onSave,onCancel}){const [f,setF]=useState(init);const s=(k,v)=>setF(p=>({...p,[k]:v}));const ok=f.winner.trim()&&f.prize.trim();
+ return html`<div class="bg-white border border-slate-200 rounded-3xl p-4 space-y-3 up"><h3 class="font-extrabold">${f.id?'Uredi dobitnika':'Novi dobitnik'}</h3>${[['winner','Dobitnik (ime i prvo slovo prezimena)','text'],['city','Grad','text'],['prize','Nagrada','text'],['organizer','Organizator','text'],['date','Datum izvlačenja','date'],['link','Link na izvlačenje (opcionalno)','text']].map(([k,t,ty])=>html`<label key=${k} class="block"><span class="text-xs font-bold text-slate-500">${t}</span><input type=${ty} class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm" value=${f[k]} onInput=${e=>s(k,e.target.value)}/></label>`)}<div class="flex gap-2"><button disabled=${!ok} onClick=${()=>onSave(f)} class="flex-1 bg-indigo-500 disabled:bg-slate-300 text-white font-bold py-3 rounded-2xl">Sačuvaj</button><button onClick=${onCancel} class="px-5 border border-slate-200 rounded-2xl font-semibold">Odustani</button></div></div>`}
+function Card(p){const r=React.useRef();const [sn,setSn]=useState(false),[lt,setLt]=useState(false);useEffect(()=>{const el=r.current;if(!el)return;if(!window.IntersectionObserver){setSn(true);return}const a=new IntersectionObserver(([e])=>{if(e.isIntersecting){setSn(true);a.disconnect()}},{threshold:.08});const o=new IntersectionObserver(([e])=>setLt(e.isIntersecting),{rootMargin:'-30% 0px -30% 0px'});a.observe(el);o.observe(el);return()=>{a.disconnect();o.disconnect()}},[]);return html`<div ref=${r} class=${'edge p-'+p.g.platform+(p.g.featured?' on':'')+(sn?' seen':'')+(lt?' lit':'')}><${CardInner} ...${p}/></div>`}
+function CardInner({g,saved,onSave,onPlay,onShare,played,onPlayed}){
+ const l=left(g.end);
+ return html`<article class=${'up bg-white border rounded-3xl overflow-hidden shadow-sm '+(g.featured?'border-amber-400 ring-1 ring-amber-200':'border-slate-200')+(l.x?' opacity-60 grayscale':played?' opacity-70':'')}>
+  <div class=${'relative aspect-[3/1] bg-gradient-to-br '+GR[g.category]}>
+   ${g.image?html`<img src=${g.image} alt="" class="absolute inset-0 w-full h-full object-cover" onError=${e=>e.target.style.display='none'}/>`:html`<div class="absolute inset-0 flex items-center justify-center text-6xl opacity-90">${CI[g.category]}</div>`}
+   </div><div class="flex flex-wrap items-center gap-1.5 px-4 pt-3"><span class=${'text-xs font-bold px-2.5 py-1 rounded-full '+({Facebook:'bg-blue-600 text-white',Instagram:'bg-gradient-to-r from-amber-500 via-pink-600 to-purple-600 text-white',TikTok:'bg-slate-900 text-white',Web:'bg-slate-100'})[g.platform]}>${PI[g.platform]} ${g.platform}</span>
+   ${g.featured&&html`<span class="bg-amber-500 text-white text-xs font-bold px-2.5 py-1 rounded-full">⭐ Istaknuto</span>`}
+   <span class=${'text-xs font-bold px-2.5 py-1 rounded-full '+l.c}>⏳ ${l.t}</span>
+   ${!l.x&&html`<span class="bg-emerald-500 text-white text-xs font-bold px-2.5 py-1 rounded-full">Besplatno</span>`}
+  </div>
+  <div class="p-4">
+   <h3 class="font-extrabold text-lg leading-tight">${g.title}</h3>
+   <p class="text-sm text-slate-500 mt-1">${g.organizer} ${g.verified&&html`<span title="Provjeren organizator">✅</span>`} · ${CI[g.category]} ${g.category}</p>
+   <div class="flex flex-wrap gap-1.5 mt-3"><span class="text-xs font-bold px-2.5 py-1 rounded-full bg-orange-50 text-orange-600">Odigralo: ${g.clicks} ljudi 🔥</span>${g.quick&&html`<span class="text-xs font-bold px-2.5 py-1 rounded-full bg-violet-100 text-violet-700">Brza prijava ⚡</span>`}${played&&html`<span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700">Odigrano ✅</span>`}</div><ol class="mt-3 space-y-1 text-sm text-slate-700">${g.rules.filter(Boolean).map((r,i)=>html`<li key=${i} class="flex gap-2"><span class="shrink-0 w-5 h-5 rounded-full bg-indigo-50 text-indigo-600 text-xs font-bold flex items-center justify-center">${i+1}</span>${r}</li>`)}</ol>
+   <div class="mt-4 flex gap-2">
+    <button disabled=${l.x} onClick=${()=>onPlay(g)} class="flex-1 bg-indigo-500 hover:bg-indigo-600 disabled:bg-slate-300 text-white font-bold py-3 rounded-2xl">Igraj sada ↗</button>
+    <button onClick=${()=>onSave(g.id)} aria-label="Sačuvaj" class=${'w-12 rounded-2xl border text-xl '+(saved?'bg-rose-50 border-rose-200':'bg-white border-slate-200')}>${saved?'❤️':'🤍'}</button>
+    </div><div class="mt-2 flex gap-2"><button onClick=${()=>onPlayed(g.id)} class=${'flex-1 py-2.5 rounded-2xl border text-sm font-bold '+(played?'bg-emerald-50 border-emerald-300 text-emerald-700':'bg-white border-slate-200 text-slate-600')}>${played?'Odigrano ✅':'Odigrano'}</button><button onClick=${()=>onShare(g)} aria-label="Podijeli" class="flex-1 py-2.5 rounded-2xl border border-slate-200 bg-white text-sm font-semibold">Podijeli</button>
+   </div>
+  </div>
+ </article>`}
+
+function Form({init,onSave,onCancel}){
+ const [f,setF]=useState(init);const s=(k,v)=>setF(p=>({...p,[k]:v}));
+ const inp='w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-300';
+ const L=(t,c)=>html`<label class="block"><span class="text-xs font-bold text-slate-500">${t}</span>${c}</label>`;
+ const ok=f.title.trim()&&f.organizer.trim()&&f.link.trim();
+ return html`<div class="bg-white border border-slate-200 rounded-3xl p-4 space-y-3 up">
+  <h3 class="font-extrabold">${f.id?'Uredi nagradu':'Nova nagradna igra'}</h3>
+  ${L('Naziv nagrade',html`<input class=${inp} value=${f.title} onInput=${e=>s('title',e.target.value)} placeholder="iPhone 16 Pro Max"/>`)}
+  ${L('Organizator',html`<input class=${inp} value=${f.organizer} onInput=${e=>s('organizer',e.target.value)} placeholder="@brend_bih"/>`)}
+  <div class="grid grid-cols-2 gap-2">
+   ${L('Mreža',html`<select class=${inp} value=${f.platform} onChange=${e=>s('platform',e.target.value)}>${PL.map(p=>html`<option key=${p}>${p}</option>`)}</select>`)}
+   ${L('Kategorija',html`<select class=${inp} value=${f.category} onChange=${e=>s('category',e.target.value)}>${CATS.map(p=>html`<option key=${p}>${p}</option>`)}</select>`)}
+  </div>
+  ${L('Direktan link',html`<input class=${inp} value=${f.link} onInput=${e=>s('link',e.target.value)} placeholder="https://..."/>`)}
+  ${L('URL slike (opcionalno)',html`<input class=${inp} value=${f.image} onInput=${e=>s('image',e.target.value)} placeholder="Ostavi prazno za automatski placeholder"/>`)}
+  <div class="grid grid-cols-2 gap-2">
+   ${L('Završava',html`<input type="datetime-local" class=${inp} value=${f.end} onInput=${e=>s('end',e.target.value)}/>`)}
+   
+  </div>
+  ${['r1','r2','r3'].map((k,i)=>html`<div key=${k}>${L('Pravilo '+(i+1),html`<input class=${inp} value=${f[k]} onInput=${e=>s(k,e.target.value)}/>`)}</div>`)}
+  <label class="flex items-center justify-between text-sm font-semibold"><span>⭐ Istaknuto / Pinned</span><input type="checkbox" class="w-5 h-5 accent-amber-500" checked=${f.featured} onChange=${e=>s('featured',e.target.checked)}/></label>
+  <label class="flex items-center justify-between text-sm font-semibold"><span>Provjeren organizator ✅</span><input type="checkbox" class="w-5 h-5 accent-emerald-500" checked=${f.verified} onChange=${e=>s('verified',e.target.checked)}/></label>
+  <label class="flex items-center justify-between text-sm font-semibold"><span>Brza prijava (bez tagovanja) ⚡</span><input type="checkbox" class="w-5 h-5 accent-violet-500" checked=${!!f.quick} onChange=${e=>s('quick',e.target.checked)}/></label>
+  <div class="flex gap-2"><button disabled=${!ok} onClick=${()=>onSave(f)} class="flex-1 bg-indigo-500 disabled:bg-slate-300 text-white font-bold py-3 rounded-2xl">Sačuvaj</button><button onClick=${onCancel} class="px-5 border border-slate-200 rounded-2xl font-semibold">Odustani</button></div>
+ </div>`}
+
+function App(){
+ const [items,setItems]=useState(STATIC_G);const [loading,setLoading]=useState(true);const [err,setErr]=useState('');
+ const [saved,setSaved]=useState(()=>ld('nbh_saved',[]));
+ const [played,setPlayed]=useState(()=>ld('nbh_played',[]));const [deals,setDeals]=useState([]);const [dedit,setDedit]=useState(null);const [qf,setQf]=useState(false);
+ const [theme,setTheme]=useState(()=>ld('nbh_theme',null)||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+ const [about,setAbout]=useState(false);const [inst,setInst]=useState('');
+ const [prof,setProf]=useState(()=>ld('nbh_profile',{name:'',phone:'',city:'',social:'',notif:false}));const [pf,setPf]=useState(prof);
+ const [adf,setAdf]=useState({firm:'',contact:'',msg:''});
+ const isApp=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;const [sOpen,setSOpen]=useState(false);
+ const [winners,setWinners]=useState(()=>ld('nbh_winners',null)||WINNERS());const [wedit,setWedit]=useState(null);
+ const [tab,setTab]=useState('home');
+ const [q,setQ]=useState('');const [cat,setCat]=useState('Sve');const [plat,setPlat]=useState('Sve mreže');const [sort,setSort]=useState('new');
+ const [admin,setAdmin]=useState(false);const [pinOpen,setPinOpen]=useState(false);const [pin,setPin]=useState('');const [em,setEm]=useState('');
+ const [edit,setEdit]=useState(null);const [toast,setToast]=useState('');
+ useEffect(()=>sv('nbh_saved',saved),[saved]);useEffect(()=>sv('nbh_played',played),[played]);const load=async()=>{try{if(!sb)throw new Error('Supabase biblioteka nije učitana');const [g,d]=await Promise.all([sb.from('giveaways').select('*').order('created_at',{ascending:false}),sb.from('deals').select('*').order('created_at',{ascending:false})]);if(g.error)throw g.error;if(d.error)throw d.error;setItems(withStatic(g.data.map(fromG)));setDeals(d.data.map(fromD));setErr('')}catch(e){setErr('Ne mogu učitati podatke: '+(e.message||e))}setLoading(false)};
+ useEffect(()=>{load();if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});if(!sb)return;sb.auth.getSession().then(({data})=>setAdmin(!!data.session));const {data:l}=sb.auth.onAuthStateChange((_e,se)=>setAdmin(!!se));return()=>l.subscription.unsubscribe()},[]);
+ useEffect(()=>{window.scrollTo({top:0,behavior:'smooth'})},[tab]);useEffect(()=>sv('nbh_winners',winners),[winners]);
+ useEffect(()=>{document.documentElement.dataset.theme=theme;sv('nbh_theme',theme);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=theme==='dark'?'#0f172a':'#F8FAFC'},[theme]);
+ useEffect(()=>{const h=e=>{e.preventDefault();window.__ip=e};window.addEventListener('beforeinstallprompt',h);const t=setTimeout(()=>showInst(),7000);return()=>{window.removeEventListener('beforeinstallprompt',h);clearTimeout(t)}},[]);
+ const say=t=>{setToast(t);setTimeout(()=>setToast(''),2200)};
+ const toggleSave=id=>{setSaved(s=>s.includes(id)?s.filter(x=>x!==id):[...s,id]);say(saved.includes(id)?'Uklonjeno iz sačuvanih':'Sačuvano ❤️')};
+ const togglePlayed=id=>{const was=played.includes(id);setPlayed(s=>was?s.filter(x=>x!==id):[...s,id]);say(was?'Oznaka uklonjena':'Označeno kao odigrano ✅')};
+ const saveDeal=async f=>{const oldP=+f.oldP||0,newP=+f.newP||0;const p=oldP&&newP?Math.round((1-newP/oldP)*100):(+f.pct||0);const row={store:f.store,title:f.title,old_price:oldP||null,new_price:newP||null,discount_badge:p?('-'+p+'%'):null,link:f.link,end_date:new Date(f.end).toISOString()};const r=f.id?await sb.from('deals').update(row).eq('id',f.id):await sb.from('deals').insert(row);if(r.error)return say('Greška: '+r.error.message);setDedit(null);say('Akcija sačuvana ✅');load()};
+ const Sw=t=>html`<div class="flex gap-2">${[['admin','Nagradne igre'],['admind','Akcije 🛒'],['adminw','Dobitnici 🏆']].map(([k,n])=>html`<button key=${k} class=${pill(t===k)+' flex-1'} onClick=${()=>setTab(k)}>${n}</button>`)}</div>`;
+ const showInst=()=>{const st=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;if(st||ld('nbh_inst_until',0)>Date.now())return;setInst(i=>i||'show')};
+ const hideInst=()=>{sv('nbh_inst_until',Date.now()+7*24*H);setInst('')};
+ const doInst=async()=>{const p=window.__ip;if(p){p.prompt();try{await p.userChoice}catch(e){}window.__ip=null;setInst('')}else setInst('help')};
+ const saveWinner=f=>{if(f.id)setWinners(a=>a.map(x=>x.id===f.id?f:x));else setWinners(a=>[{...f,id:Date.now()},...a]);setWedit(null);say('Dobitnik sačuvan ✅')};
+ const saveProf=()=>{setProf(pf);sv('nbh_profile',pf);say('Profil sačuvan ✅')};
+ const play=g=>{setTimeout(showInst,1200);setItems(a=>a.map(x=>x.id===g.id?{...x,clicks:x.clicks+1}:x));if(sb)sb.rpc('increment_clicks',{gid:String(g.id)}).then(r=>{if(r.error)console.warn(r.error.message)});window.open(g.link,'_blank','noopener')};
+ const share=async g=>{const u=g.link;try{if(navigator.share){await navigator.share({title:g.title,url:u});return}await navigator.clipboard.writeText(u);say('Link kopiran 📋')}catch(e){say('Link: '+u)}};
+ const act=items.filter(g=>new Date(g.end)>Date.now());
+ const list=useMemo(()=>{
+  let a=[...items];
+  if(tab==='soon')a=a.filter(g=>{const d=new Date(g.end)-Date.now();return d>0&&d<=48*H});
+  if(tab==='saved')a=a.filter(g=>saved.includes(g.id));
+  if(cat!=='Sve')a=a.filter(g=>g.category===cat);
+  if(plat!=='Sve mreže')a=a.filter(g=>g.platform===plat);if(qf)a=a.filter(g=>g.quick);
+  const s=q.trim().toLowerCase();if(s)a=a.filter(g=>(g.title+g.organizer+g.category+g.rules.join(' ')).toLowerCase().includes(s));
+  const ex=g=>new Date(g.end)<Date.now()?1:0;
+  a.sort((x,y)=>ex(x)-ex(y)||(tab==='home'&&sort==='new'?(y.featured-x.featured):0)||(sort==='soon'||tab==='soon'?new Date(x.end)-new Date(y.end):sort==='val'?y.clicks-x.clicks:y.created-x.created));
+  return a},[items,tab,cat,plat,sort,q,saved,qf]);
+ const saveForm=async f=>{const row={title:f.title,organizer:f.organizer,platform:f.platform,category:f.category,link:f.link,image_url:f.image||null,end_date:new Date(f.end).toISOString(),rules:[f.r1,f.r2,f.r3].filter(Boolean),is_pinned:!!f.featured,is_verified:!!f.verified,quick_entry:!!f.quick};const r=f.id?await sb.from('giveaways').update(row).eq('id',f.id):await sb.from('giveaways').insert(row);if(r.error)return say('Greška: '+r.error.message);setEdit(null);say('Sačuvano ✅');load()};
+ const startEdit=g=>setEdit({...g,id:g.fixed?undefined:g.id,end:toLocal(g.end),r1:g.rules[0]||'',r2:g.rules[1]||'',r3:(g.fixed?g.rules.slice(2).join(' · '):g.rules[2])||''});
+ const tryPin=async()=>{if(!sb)return say('Supabase nije učitan');const {error}=await sb.auth.signInWithPassword({email:em.trim(),password:pin});if(error)return say('Prijava nije uspjela');setAdmin(true);setPinOpen(false);setPin('');setTab('admin')};
+ const pill=(a)=>'shrink-0 px-4 py-2 rounded-full text-sm font-semibold border '+(a?'bg-indigo-500 text-white border-indigo-500':'bg-white text-slate-700 border-slate-200');
+ const nav=[['home','🏠','Početna'],['soon','⏳','Uskoro'],['saved','❤️','Sačuvano'],['deals','🛒','Akcije'],['profile','👤','Profil']];
+ const clicks=items.reduce((s,g)=>s+g.clicks,0);
+ return html`<div class="max-w-xl md:max-w-3xl mx-auto min-h-screen pb-24">
+  <header class="sticky top-0 z-30 bg-[#F8FAFC]/90 backdrop-blur px-3 pt-2 pb-2 border-b border-slate-200" style=${{top:'env(safe-area-inset-top,0px)'}}>
+   <div class="flex items-center justify-between"><h1><button onClick=${()=>setTab('home')} class="flex items-center gap-2" aria-label="NagradeBiH"><span class="w-8 h-8 rounded-xl bg-gradient-to-br from-orange-400 via-red-500 to-rose-600 flex items-center justify-center shadow-md"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v9h14v-9M7.5 8a2.5 2.5 0 010-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 010 5"/></svg></span><span class="text-base tracking-tight"><b class="font-extrabold">Nagrade</b><b class="font-extrabold bg-gradient-to-r from-orange-500 to-red-500 bg-clip-text text-transparent">BiH</b></span></button></h1>
+    ${!isApp&&html`<button onClick=${doInst} class="mx-1 min-w-0 truncate text-[11px] font-bold px-2.5 py-1.5 rounded-full bg-gradient-to-r from-orange-500 to-red-500 text-white shadow">📲 Instaliraj</button>`}<div class="flex items-center gap-1">${[['🔍','Pretraži',()=>{setSOpen(o=>!o);setTab(t=>['home','soon','saved'].includes(t)?t:'home')}],['💼','Reklamiraj se',()=>setTab('ads')],[theme==='dark'?'☀️':'🌙','Promijeni temu',()=>setTheme(theme==='dark'?'light':'dark')],['i','Info',()=>setAbout(true)]].map(([ic,l,fn])=>html`<button key=${l} onClick=${fn} aria-label=${l} title=${l} class=${'w-8 h-8 rounded-full border border-slate-200 bg-white flex items-center justify-center text-sm font-bold'+(l==='Reklamiraj se'?' max-[380px]:hidden':'')}>${ic==='i'?html`<span class="font-serif italic">i</span>`:ic}</button>`)}</div></div>
+   ${(sOpen||q)&&html`<input autofocus value=${q} onInput=${e=>setQ(e.target.value)} placeholder="🔍 Traži nagradu, organizatora..." class="mt-2 w-full bg-white border border-slate-200 rounded-2xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300 up"/>`}
+  <div class="hidden md:flex gap-2 mt-3">${nav.map(([k,i,t])=>html`<button key=${k} onClick=${()=>setTab(k)} class=${pill(tab===k)}>${i} ${t}</button>`)}</div></header>
+  <main class="px-4 pt-4 space-y-4">
+  ${loading&&html`<p class="text-center text-slate-400 py-10">Učitavanje…</p>`}${err&&html`<div class="bg-rose-50 text-rose-600 rounded-2xl p-3 text-sm">${err} <button onClick=${load} class="underline font-bold">Pokušaj ponovo</button></div>`}
+  ${tab==='winners'&&html`<div class="space-y-3 up"><button onClick=${()=>setTab('home')} class="text-sm font-semibold text-slate-500">← Nazad</button><div class="bg-gradient-to-br from-amber-400 to-orange-500 text-white rounded-3xl p-4"><h2 class="font-extrabold text-lg">Dobitnici 🏆</h2><p class="text-sm mt-1">Ko je odnio nagrade. Pratite izvlačenja i dobitnike na jednom mjestu.</p></div>${winners.length===0?html`<p class="text-center text-slate-400 py-10">Dobitnici će se pojaviti ovdje.</p>`:winners.map(w=>html`<div key=${w.id} class="bg-white border border-slate-200 rounded-3xl p-4 flex gap-3"><div class="w-12 h-12 shrink-0 rounded-2xl bg-amber-100 flex items-center justify-center text-2xl">🏆</div><div class="flex-1 min-w-0"><div class="font-extrabold">${w.winner}${w.city?' · '+w.city:''}</div><div class="text-sm">${w.prize}</div><div class="text-xs text-slate-500">${w.organizer} · ${w.date.split('-').reverse().join('.')}.</div>${w.link&&html`<a href=${w.link} target="_blank" rel="noopener" class="inline-block mt-1 text-xs font-bold text-indigo-600">Pogledaj izvlačenje ↗</a>`}</div></div>`)}</div>`}
+  ${tab==='adminw'&&admin&&html`<div class="space-y-4">${Sw('adminw')}${wedit?html`<${WinnerForm} init=${wedit} onSave=${saveWinner} onCancel=${()=>setWedit(null)}/>`:html`<button onClick=${()=>setWedit(WEMPTY())} class="w-full bg-indigo-500 text-white font-bold py-3 rounded-2xl">+ Novi dobitnik</button>`}<div class="space-y-2">${winners.map(w=>html`<div key=${w.id} class="bg-white border border-slate-200 rounded-2xl p-3"><div class="font-bold text-sm">${w.winner} – ${w.prize}</div><div class="text-xs text-slate-500">${w.organizer}</div><div class="flex gap-2 mt-2 text-xs font-bold"><button class="px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-600" onClick=${()=>setWedit(w)}>Uredi</button><button class="px-3 py-1.5 rounded-full bg-rose-50 text-rose-600" onClick=${()=>{if(confirm('Obrisati?')){setWinners(a=>a.filter(x=>x.id!==w.id));say('Obrisano')}}}>Obriši</button></div></div>`)}</div></div>`}
+  ${tab==='deals'&&html`<div class="space-y-3"><div class="bg-gradient-to-br from-rose-500 to-orange-500 text-white rounded-3xl p-4"><h2 class="font-extrabold text-lg">Akcije i Popusti 🛒</h2><p class="text-sm mt-1">Sedmične akcije, katalozi i popusti iz cijele BiH.</p></div>${[...deals].sort((a,b)=>(new Date(a.end)<Date.now())-(new Date(b.end)<Date.now())||new Date(a.end)-new Date(b.end)).map(d=>html`<${Deal} key=${d.id} d=${d} onGo=${x=>window.open(x.link,'_blank','noopener')}/>`)}</div>`}
+  ${tab==='admind'&&admin&&html`<div class="space-y-4">${Sw('admind')}${dedit?html`<${DealForm} init=${dedit} onSave=${saveDeal} onCancel=${()=>setDedit(null)}/>`:html`<button onClick=${()=>setDedit(DEMPTY())} class="w-full bg-indigo-500 text-white font-bold py-3 rounded-2xl">+ Nova akcija</button>`}<div class="space-y-2">${deals.map(d=>html`<div key=${d.id} class="bg-white border border-slate-200 rounded-2xl p-3"><div class="font-bold text-sm">${d.store} – ${d.title}</div><div class="text-xs text-slate-500">${left(d.end).t}</div><div class="flex gap-2 mt-2 text-xs font-bold"><button class="px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-600" onClick=${()=>setDedit({...d,end:toLocal(d.end),oldP:d.oldP||'',newP:d.newP||'',pct:d.pct||''})}>Uredi</button><button class="px-3 py-1.5 rounded-full bg-rose-50 text-rose-600" onClick=${async()=>{if(confirm('Obrisati?')){const r=await sb.from('deals').delete().eq('id',d.id);if(r.error)return say('Greška: '+r.error.message);say('Obrisano');load()}}}>Obriši</button></div></div>`)}</div></div>`}
+  ${tab==='profile'&&html`<div class="space-y-4 up"><button onClick=${doInst} class="w-full bg-gradient-to-r from-orange-500 to-red-500 text-white font-bold py-3 rounded-2xl">📲 Instaliraj aplikaciju</button><a href=${VIBER} target="_blank" rel="noopener" class="block text-center w-full bg-violet-600 text-white font-bold py-3 rounded-2xl">📣 Pridruži se Viber kanalu</a>
+   <div class="bg-gradient-to-br from-indigo-500 to-violet-600 text-white rounded-3xl p-5 flex items-center gap-4"><div class="w-14 h-14 rounded-full bg-white/20 flex items-center justify-center text-2xl">👤</div><div><h2 class="font-extrabold text-lg">${prof.name||'Moj profil'}</h2><p class="text-sm opacity-90">${prof.city||'Dodaj svoj grad i postani dio zajednice'}</p></div></div>
+   <div class="grid grid-cols-3 gap-2">${[['Odigrano',played.length,'text-emerald-600'],['Sačuvano',saved.length,'text-rose-500'],['Aktivne igre',act.length,'text-indigo-600']].map(([t,v,c])=>html`<div key=${t} class="bg-white border border-slate-200 rounded-2xl p-3 text-center"><div class=${'text-2xl font-extrabold '+c}>${v}</div><div class="text-xs text-slate-500">${t}</div></div>`)}</div>
+   <div class="bg-white border border-slate-200 rounded-3xl p-4 space-y-3"><h3 class="font-extrabold">Moji podaci</h3><p class="text-xs text-slate-500">Unos je potpuno dobrovoljan. Podaci se čuvaju samo na tvom uređaju i služe za brže učešće i ekskluzivne obavijesti.</p>
+    ${[['name','Ime i prezime','text','Amar Hodžić'],['phone','Broj telefona','tel','06X XXX XXX'],['social','Instagram / Facebook profil (opcionalno)','text','@tvoj_profil']].map(([k,t,ty,ph])=>html`<label key=${k} class="block"><span class="text-xs font-bold text-slate-500">${t}</span><input type=${ty} placeholder=${ph} value=${pf[k]} onInput=${e=>setPf(p=>({...p,[k]:e.target.value}))} class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm"/></label>`)}
+    <label class="block"><span class="text-xs font-bold text-slate-500">Grad</span><select value=${pf.city} onChange=${e=>setPf(p=>({...p,city:e.target.value}))} class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm"><option value="">Odaberi grad</option>${['Sarajevo','Banja Luka','Tuzla','Zenica','Mostar','Bihać','Brčko','Bijeljina','Prijedor','Travnik','Doboj','Cazin','Trebinje','Zvornik','Livno','Goražde','Maglaj','Ostalo'].map(c=>html`<option key=${c}>${c}</option>`)}</select></label>
+    <label class="flex items-start gap-3 text-sm"><input type="checkbox" class="w-5 h-5 mt-0.5 accent-indigo-500" checked=${pf.notif} onChange=${e=>setPf(p=>({...p,notif:e.target.checked}))}/><span>Želim primati obavijesti o ekskluzivnim nagradnim igrama i akcijama.</span></label>
+    <div class="flex gap-2"><button onClick=${saveProf} class="flex-1 bg-indigo-500 text-white font-bold py-3 rounded-2xl">Sačuvaj profil</button>${prof.name&&html`<button onClick=${()=>{const e={name:'',phone:'',city:'',social:'',notif:false};setPf(e);setProf(e);sv('nbh_profile',e);say('Profil obrisan')}} class="px-4 border border-slate-200 rounded-2xl text-sm font-semibold">Obriši</button>`}</div></div></div>`}
+  ${tab==='ads'&&html`<div class="space-y-5 up"><button onClick=${()=>setTab('home')} class="text-sm font-semibold text-slate-500">← Nazad</button>
+   <div class="bg-gradient-to-br from-indigo-600 to-violet-700 text-white rounded-3xl p-6"><span class="text-xs font-bold bg-white/20 rounded-full px-3 py-1">Za firme i brendove 💼</span><h2 class="font-extrabold text-2xl leading-tight mt-3">Promovišite svoj brend pred hiljadama aktivnih pratilaca u BiH</h2><p class="text-sm mt-2 opacity-90">Posjetioci NagradeBiH aktivno traže nagrade i akcije, a to je spremna publika za vaš brend.</p><div class="grid grid-cols-2 gap-2 mt-4"><div class="bg-white/15 rounded-2xl p-3 text-center"><div class="text-2xl font-extrabold">${act.length}</div><div class="text-xs">Aktivnih nagradnih igara</div></div><div class="bg-white/15 rounded-2xl p-3 text-center"><div class="text-2xl font-extrabold">${clicks}</div><div class="text-xs">Ukupno klikova korisnika</div></div></div></div>
+   <div class="grid sm:grid-cols-3 gap-3">${[['🚀','Veliki doseg','Vaša igra je pred ljudima iz cijele BiH i regije na jednom mjestu.'],['✅','Provjereni klikovi','Svaki klik na „Igraj sada“ se broji i vidljiv je u statistici.'],['⚡','Brza objava','Objava je online u roku od 24 sata od slanja linka.']].map(([i,t,d])=>html`<div key=${t} class="bg-white border border-slate-200 rounded-3xl p-4"><div class="text-2xl">${i}</div><h3 class="font-extrabold mt-1">${t}</h3><p class="text-sm text-slate-600 mt-1">${d}</p></div>`)}</div>
+   <h3 class="font-extrabold text-lg">Paketi promocije</h3>
+   ${[['Osnovna objava','Besplatno','Objava u listi nagradnih igara|Oznaka provjerenog organizatora nakon provjere','border-slate-200',''],['Istaknuta nagradna igra','30 KM','7 dana na vrhu feeda|Zlatna oznaka i traka „Istaknute nagrade“|Prioritet u pretrazi','border-amber-400','Najtraženije'],['Kupon / Katalog promocija','60 KM','Istaknuta igra 7 dana|Vaš katalog ili kupon u sekciji Akcije i Popusti|Akcija sedmice','border-indigo-500','']].map(([n,p,f,b,tg])=>html`<div key=${n} class=${'bg-white border-2 rounded-3xl p-4 '+b}><div class="flex justify-between items-baseline"><h4 class="font-extrabold">${n} ${tg&&html`<span class="text-[10px] bg-amber-500 text-white rounded-full px-2 py-0.5 align-middle">${tg}</span>`}</h4><span class="text-xl font-extrabold text-indigo-600">${p}</span></div><ul class="text-sm text-slate-600 mt-2 space-y-1">${f.split('|').map(x=>html`<li key=${x}>✔️ ${x}</li>`)}</ul></div>`)}
+   <div class="bg-white border border-slate-200 rounded-3xl p-4 space-y-3"><h3 class="font-extrabold">Pošaljite upit</h3>${[['firm','Naziv firme / brenda'],['contact','Vaš telefon ili email'],['msg','Poruka (opcionalno)']].map(([k,t])=>html`<input key=${k} placeholder=${t} value=${adf[k]} onInput=${e=>setAdf(p=>({...p,[k]:e.target.value}))} class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm"/>`)}
+    <div class="grid grid-cols-3 gap-2 text-center text-sm font-bold text-white"><a target="_blank" rel="noopener" class="bg-emerald-500 py-3 rounded-2xl" href=${'https://wa.me/38761000000?text='+encodeURIComponent('Firma: '+adf.firm)+'%0A'+encodeURIComponent('Kontakt: '+adf.contact)+'%0A'+encodeURIComponent(adf.msg)}>WhatsApp</a><a class="bg-violet-600 py-3 rounded-2xl" href="viber://chat?number=%2B38761000000">Viber</a><a class="bg-indigo-500 py-3 rounded-2xl" href=${'mailto:oglasi@nagradebih.ba?subject='+encodeURIComponent('Reklamiranje: '+adf.firm)+'&body='+encodeURIComponent(adf.msg+'\n'+adf.contact)}>Email</a></div></div></div>`}
+  ${tab==='info'&&html`<div class="space-y-4 up">
+    <div class="bg-white border border-slate-200 rounded-3xl p-5"><h2 class="font-extrabold text-lg">Pravila i odricanje</h2><p class="text-sm text-slate-600 mt-2 leading-relaxed">NagradeBiH nije organizator navedenih nagradnih igara niti snosi odgovornost za izbor dobitnika. Svi linkovi vode ka zvaničnim profilima organizatora.</p></div>
+    <div class="bg-gradient-to-br from-amber-400 to-orange-500 text-white rounded-3xl p-5"><h2 class="font-extrabold text-lg">Za brendove i firme 🚀</h2><p class="text-sm mt-2 leading-relaxed">Organizujete nagradnu igru? Pošaljite nam link, a mi je objavljujemo pred hiljadama korisnika. Uz opciju „Istaknuto“ vaša igra stoji na vrhu s zlatnom oznakom za veći doseg.</p><p class="mt-3 text-sm font-bold">📩 oglasi@nagradebih.ba</p><button onClick=${()=>setTab('ads')} class="mt-3 bg-white text-orange-600 font-bold px-4 py-2 rounded-2xl text-sm">Za firme / Reklamiraj se 💼</button></div>
+    <div class="bg-white border border-slate-200 rounded-3xl p-5 text-sm text-slate-600"><b class="text-slate-900">Kako koristiti?</b><p class="mt-1">Pronađi igru, klikni „Igraj sada“, ispuni pravila na originalnoj objavi, a igru sačuvaj da je ne zaboraviš.</p></div></div>`}
+  ${tab==='admin'&&(!admin?html`<p>Pristup odbijen.</p>`:html`<div class="space-y-4">${Sw('admin')}
+    <div class="grid grid-cols-3 gap-2">${[['Aktivne',act.length,'text-emerald-600'],['Ukupno',items.length,'text-indigo-600'],['Klikovi',clicks,'text-amber-600']].map(([t,v,c])=>html`<div key=${t} class="bg-white border border-slate-200 rounded-2xl p-3 text-center"><div class=${'text-2xl font-extrabold '+c}>${v}</div><div class="text-xs text-slate-500">${t}</div></div>`)}</div>
+    ${edit?html`<${Form} init=${edit} onSave=${saveForm} onCancel=${()=>setEdit(null)}/>`:html`<div class="flex gap-2"><button onClick=${()=>setEdit(EMPTY())} class="flex-1 bg-indigo-500 text-white font-bold py-3 rounded-2xl">+ Nova nagrada</button><button onClick=${()=>{sb&&sb.auth.signOut();setAdmin(false);setTab('home')}} class="px-4 border border-slate-200 rounded-2xl text-sm font-semibold bg-white">Odjava</button></div>`}
+    <div class="space-y-2">${items.map(g=>html`<div key=${g.id} class="bg-white border border-slate-200 rounded-2xl p-3"><div class="font-bold text-sm">${g.title}</div><div class="text-xs text-slate-500">${g.organizer} · ${left(g.end).t} · 👆 ${g.clicks}</div>
+     <div class="flex gap-2 mt-2 text-xs font-bold">${g.fixed?html`<button class="px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-600" onClick=${()=>startEdit(g)}>Ugrađena igra · Sačuvaj u bazu</button>`:html`<button class=${'px-3 py-1.5 rounded-full '+(g.featured?'bg-amber-100 text-amber-700':'bg-slate-100')} onClick=${async()=>{const r=await sb.from('giveaways').update({is_pinned:!g.featured}).eq('id',g.id);if(r.error)return say('Greška: '+r.error.message);load()}}>⭐ ${g.featured?'Istaknuto':'Istakni'}</button><button class="px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-600" onClick=${()=>startEdit(g)}>Uredi</button><button class="px-3 py-1.5 rounded-full bg-rose-50 text-rose-600" onClick=${async()=>{if(confirm('Obrisati?')){const r=await sb.from('giveaways').delete().eq('id',g.id);if(r.error)return say('Greška: '+r.error.message);say('Obrisano');load()}}}>Obriši</button>`}</div></div>`)}</div></div>`)}
+  ${['home','soon','saved'].includes(tab)&&html`<div class="space-y-4">
+    ${tab==='soon'&&html`<p class="text-sm text-slate-500">Igre koje ističu u naredih 48 sati ⏳</p>`}
+    ${tab==='home'&&html`<div class="grid grid-cols-2 gap-2"><button onClick=${()=>setTab('winners')} class="py-2.5 rounded-2xl bg-white border border-slate-200 text-sm font-bold">🏆 Dobitnici</button><a href=${VIBER} target="_blank" rel="noopener" class="py-2.5 rounded-2xl bg-violet-600 text-white text-sm font-bold text-center">📣 Viber kanal</a></div>`}
+    ${list.length===0?html`<div class="text-center py-16 text-slate-400"><div class="text-5xl">🫥</div><p class="mt-2 font-semibold">${tab==='saved'?'Još nemaš sačuvanih nagrada':'Nema rezultata'}</p></div>`:list.map(g=>html`<${Card} key=${g.id} g=${g} saved=${saved.includes(g.id)} onSave=${toggleSave} onPlay=${play} onShare=${share} played=${played.includes(g.id)} onPlayed=${togglePlayed}/>`)}
+  </div>`}
+  </main>
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200" style=${{paddingBottom:'env(safe-area-inset-bottom,0px)'}}>
+   <div class="max-w-xl mx-auto grid grid-cols-5">${nav.map(([k,i,t])=>html`<button key=${k} onClick=${()=>setTab(k)} class=${'py-2.5 flex flex-col items-center text-xs font-bold '+(tab===k?'text-indigo-600':'text-slate-400')}><span class="text-xl">${i}</span>${t}${k==='saved'&&saved.length?' ('+saved.length+')':''}</button>`)}</div>
+  </nav>
+  ${about&&html`<div class="fixed inset-0 z-40 bg-slate-900/50 flex items-end sm:items-center justify-center p-4" onClick=${()=>setAbout(false)}><div class="bg-white rounded-3xl p-5 w-full max-w-md max-h-[85vh] overflow-y-auto up" onClick=${e=>e.stopPropagation()}>
+   <div class="flex justify-between items-start"><h3 class="font-extrabold text-lg">O platformi NagradeBiH 🎁</h3><button onClick=${()=>setAbout(false)} class="text-slate-400 text-xl leading-none" aria-label="Zatvori">✕</button></div>
+   <p class="text-sm text-slate-600 mt-3 leading-relaxed">NagradeBiH je besplatan pregled nagradnih igara i akcija iz BiH i regije na jednom mjestu. Mi ručno objavljujemo igre s Instagrama, TikToka, Facebooka i weba. Ti pronađeš igru, klikneš „Igraj sada“, ispuniš pravila na originalnoj objavi i označiš je kao odigranu.</p>
+   <p class="text-xs text-slate-500 mt-3 leading-relaxed">NagradeBiH nije organizator navedenih nagradnih igara niti snosi odgovornost za izbor dobitnika. Svi linkovi vode ka zvaničnim profilima organizatora.</p>
+   <div class="mt-4 text-sm space-y-1"><div>📩 <a class="font-semibold text-indigo-600" href="mailto:oglasi@nagradebih.ba">oglasi@nagradebih.ba</a></div><div>💬 WhatsApp / Viber: +387 61 000 000</div><div>📣 <a class="font-semibold text-violet-600" href=${VIBER} target="_blank" rel="noopener">Viber kanal NagradeBiH</a></div></div>
+   <button onClick=${()=>{setAbout(false);doInst()}} class="w-full mt-4 py-2.5 rounded-2xl bg-gradient-to-r from-orange-500 to-red-500 text-white text-sm font-bold">📲 Instaliraj aplikaciju</button><div class="grid grid-cols-2 gap-2 mt-2"><button onClick=${()=>{setAbout(false);setTab('info')}} class="py-2.5 rounded-2xl border border-slate-200 text-sm font-semibold">Pravila</button><button onClick=${()=>{setAbout(false);setTab('ads')}} class="py-2.5 rounded-2xl bg-indigo-500 text-white text-sm font-bold">Reklamiraj se 💼</button></div>
+   <button onClick=${()=>{setAbout(false);admin?setTab('admin'):setPinOpen(true)}} class="block mx-auto mt-5 text-[11px] text-slate-400 underline">Admin pristup</button></div></div>`}
+  ${inst&&html`<div class="fixed inset-x-3 bottom-20 md:bottom-4 z-40 max-w-md mx-auto bg-white border border-slate-200 rounded-3xl shadow-xl p-4 up"><div class="flex gap-3 items-center"><span class="w-11 h-11 shrink-0 rounded-xl bg-gradient-to-br from-orange-400 via-red-500 to-rose-600 flex items-center justify-center text-xl">🎁</span><p class="text-sm font-semibold leading-snug">${inst==='help'?(window.self!==window.top?'Otvori NagradeBiH direktno u pregledniku (Chrome/Safari), pa tek onda instaliraj.':/iphone|ipad|ipod/i.test(navigator.userAgent)?'Dodirni Share ⬆️ pa „Add to Home Screen“ (Dodaj na početni ekran).':'U meniju preglednika (⋮) odaberi „Instaliraj aplikaciju“ ili „Dodaj na početni ekran“.'):'Instaliraj NagradeBiH na svoj telefon za brži ulaz bez pretraživača'}</p></div><div class="flex gap-2 mt-3">${inst==='help'?html`<button onClick=${hideInst} class="flex-1 bg-indigo-500 text-white font-bold py-2.5 rounded-2xl">Razumijem</button>`:html`<button onClick=${doInst} class="flex-1 bg-indigo-500 text-white font-bold py-2.5 rounded-2xl">Instaliraj</button><button onClick=${hideInst} class="px-5 border border-slate-200 rounded-2xl font-semibold text-sm">Kasnije</button>`}</div></div>`}
+  ${pinOpen&&html`<div class="fixed inset-0 z-40 bg-slate-900/50 flex items-center justify-center p-6" onClick=${()=>setPinOpen(false)}><div class="bg-white rounded-3xl p-5 w-full max-w-xs up" onClick=${e=>e.stopPropagation()}>
+   <h3 class="font-extrabold">Admin prijava 🔐</h3><p class="text-xs text-slate-500 mt-1">Prijavi se Supabase admin nalogom.</p>
+   <input type="email" autofocus placeholder="Email" value=${em} onInput=${e=>setEm(e.target.value)} class="mt-3 w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm"/>
+   <input type="password" placeholder="Lozinka" value=${pin} onInput=${e=>setPin(e.target.value)} onKeyDown=${e=>e.key==='Enter'&&tryPin()} class="mt-2 w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm"/>
+   <button onClick=${tryPin} class="mt-3 w-full bg-indigo-500 text-white font-bold py-3 rounded-2xl">Uđi</button></div></div>`}
+  ${toast&&html`<div class="fixed left-1/2 -translate-x-1/2 bottom-24 z-50 bg-slate-900 text-white text-sm font-semibold px-4 py-2.5 rounded-full shadow-lg up">${toast}</div>`}
+ </div>`}
+ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
+</script>
+</body>
+</html>
