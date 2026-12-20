@@ -1,0 +1,30 @@
+NagradeBiH 4.2
+- Istaknute igre imaju zlatni animirani rub.
+- Zaglavlje: Reklamiraj i Instaliraj iste veličine.
+- Kompaktan hero (naslov u jednom redu + Viber dugme), uklonjeni filteri i naslovi sekcija, ostalo samo sortiranje.
+- Dock bez znački; sadržaj ispod njega se blago zamuti i izblijedi.
+- Odbrojavanje do izvlačenja: tamna pozadina i bijeli krupni brojevi.
+
+NagradeBiH 4.1
+- Popravljeno: stranica se više ne pomjera lijevo-desno (zaglavlje prilagođeno uskim ekranima).
+- Mirniji dizajn: neutralne boje + jedan akcent (indigo), manje oznaka na karticama.
+- Dock: tanak tamni bar s klizećim indikatorom, bez šarenih efekata.
+- Hero pojednostavljen; uklonjene čestice u pozadini, dupli slider i suvišni blokovi na početnoj.
+
+NagradeBiH 4.0
+- Novi bottom bar: plutajući "dock" s klizećim gradijent indikatorom, animiranim ikonama i značkama.
+- Plutajuće zaglavlje (sakrije se pri skrolu dolje, traka napretka skrola), pretraga ne pomjera sadržaj.
+- Novi hero: animirana aurora, uživo brojači (aktivne igre, odigrano, dobitnici), Viber dugme.
+- Kartice vraćene na plutajući izgled sa svjetlećim rubom (samo sjaj, bez zumiranja i pomjeranja layouta).
+- Lebdeće čestice u pozadini, animirani prelazi među tabovima, živiji filter-chipovi.
+- Popravljen toast (centriranje) i položaj skočnih prozora iznad dock-a.
+
+NagradeBiH 3.2
+- Početna: klizač (slider) sa svim aktivnim igrama + animirani brojači; kompaktniji hero.
+- Reklamiraj se: dugme u zaglavlju, kartica na početnoj, forma na vrhu stranice; upit ide na email (Web3Forms) i u bazu.
+- Računar: širi raspored, kartice u 2 kolone, akcije u mreži.
+- Odigrane igre: sažeta kartica s nazivom, slikom i tajmerom do izvlačenja.
+- Direktni linkovi na igru (#igraID), dugme Podijeli koristi pravi link, oznaka "Novo".
+- Admin: dugme "📋 Viber" (gotova poruka), tab Upiti i prijave, jasne poruke pri prijavi.
+- Stranica Privatnost i uslovi, slika za dijeljenje linka (og:image).
+- Supabase klijent vraćen na @2 (kompatibilan s novim ključem).
